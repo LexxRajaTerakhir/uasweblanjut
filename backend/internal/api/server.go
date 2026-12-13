@@ -74,6 +74,11 @@ func (s *Server) secure(next http.Handler) http.Handler {
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
+		// Di Vercel, request datang sebagai /api/... sehingga diarahkan ke /api/v1/...
+		if p := r.URL.Path; strings.HasPrefix(p, "/api/") && !strings.HasPrefix(p, "/api/v1/") {
+			r.URL.Path = "/api/v1/" + strings.TrimPrefix(p, "/api/")
+			r.URL.RawPath = ""
+		}
 		safe := r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions
 		if o := r.Header.Get("Origin"); !safe && o != "" && o != s.cfg.FrontendOrigin && o != "https://"+r.Host && o != "https://"+r.Header.Get("X-Forwarded-Host") {
 			writeError(w, platform.Fail(403, "BAD_ORIGIN", "Permintaan ditolak karena asal (origin) tidak cocok."))
