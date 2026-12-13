@@ -75,7 +75,7 @@ func (s *Server) secure(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
 		safe := r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions
-		if o := r.Header.Get("Origin"); !safe && o != "" && o != s.cfg.FrontendOrigin {
+		if o := r.Header.Get("Origin"); !safe && o != "" && o != s.cfg.FrontendOrigin && o != "https://"+r.Host && o != "https://"+r.Header.Get("X-Forwarded-Host") {
 			writeError(w, platform.Fail(403, "BAD_ORIGIN", "Permintaan ditolak karena asal (origin) tidak cocok."))
 			return
 		}
